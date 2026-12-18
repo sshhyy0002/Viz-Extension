@@ -6,8 +6,7 @@
 <title>서울 따릉이 11월 리포트</title>
 <style>
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:#0d1016;color:#e9eef6;font:16px/1.5 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:hidden}
-#fit{position:relative;width:100%}
+html,body{margin:0;background:#0d1016;color:#e9eef6;font:16px/1.5 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:hidden}#fit{position:relative;width:100%}
 #dash{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;background:#0d1016}
 #dash iframe{position:absolute;border:0;display:block;background:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -57,7 +56,14 @@ html,body{margin:0;background:#0d1016;color:#e9eef6;font:16px/1.5 "Noto Sans KR"
   // ---------------------------------------------------------------------------
   // Fit the 1600 × 1000 dashboard to the window width
   const dash = document.getElementById('dash'), fit = document.getElementById('fit');
-  const scale = () => { const k = Math.min(1, document.documentElement.clientWidth / 1600); dash.style.transform = `scale(${k})`; fit.style.height = (1000 * k) + 'px'; };
+  // fill the window: as big as fits both width and height, centred (portrait screens: fit width, scroll down)
+  const scale = () => {
+    const W = document.documentElement.clientWidth, H = window.innerHeight;
+    const k = W < H ? W / 1600 : Math.min(W / 1600, H / 1000);
+    const x = Math.max(0, (W - 1600 * k) / 2), y = W < H ? 0 : Math.max(0, (H - 1000 * k) / 2);
+    dash.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
+    fit.style.height = (W < H ? 1000 * k : H) + 'px';
+  };
   addEventListener('resize', scale); scale();
 
   // ---------------------------------------------------------------------------
