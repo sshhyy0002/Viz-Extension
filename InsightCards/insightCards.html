@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>Insight Cards</title>
+  <script src="./lib/tableau.extensions.1.latest.js"></script>
+  <script src="./insightcore.js"></script>
+  <script src="./insightCards.js" defer></script>
+  <style>
+    html, body {
+      margin: 0; height: 100%; overflow: hidden; background: transparent;
+      font-family: "Pretendard", "Malgun Gothic", "Segoe UI", Arial, sans-serif;
+      -webkit-user-select: none; user-select: none;
+    }
+    #deck { position: fixed; inset: 0; }
+    #message {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      text-align: center; padding: 16px; color: #5b6474; font-size: 12.5px; line-height: 1.7; background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div id="deck"></div>
+  <div id="message"></div>
+</body>
+</html>

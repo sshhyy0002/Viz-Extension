@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울 따릉이 11월 리포트</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#0d1016;color:#e9eef6;font:16px/1.5 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:hidden}
+#fit{position:relative;width:100%}
+#dash{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;background:#0d1016}
+#dash iframe{position:absolute;border:0;display:block;background:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="fit">
+<div id="dash">
+<style>
+#ttl{position:absolute;left:22px;top:18px;height:48px;display:flex;flex-direction:column;justify-content:center}
+#ttl h1{margin:0;font-size:22px;line-height:1.1;font-weight:700}
+#ttl p{margin:3px 0 0;font-size:12px;color:#8b95a7}
+#load{position:absolute;left:23px;top:85px;width:1125px;height:892px;display:flex;align-items:center;justify-content:center;color:#8b95a7;font-size:15px;background:#0a0d13}
+</style>
+<div id="ttl"><h1>서울 따릉이 11월 리포트</h1><p>테스트용 가상 데이터 · 대여소 2,700곳 · 지도에서 대여소를 누르거나 위쪽 바로 자치구를 골라 보세요</p></div>
+<div id="load">데이터를 불러오는 중…</div>
+<iframe title="자치구 바" data-kind="dash" data-sheet="DistrictBar" style="left:640px;top:18px;width:942px;height:48px;z-index:3"></iframe>
+<iframe title="대여소 지도" data-kind="viz" data-sheet="맵" style="left:23px;top:85px;width:1125px;height:892px"></iframe>
+<iframe title="인사이트 카드" data-kind="viz" data-sheet="insight card" style="left:1148px;top:85px;width:429px;height:260px"></iframe>
+<iframe title="KPI" data-kind="viz" data-sheet="KPI" style="left:1148px;top:345px;width:429px;height:170px"></iframe>
+<iframe title="자치구별 대여건수" data-kind="viz" data-sheet="자치구별 대여건수" style="left:1148px;top:515px;width:429px;height:231px"></iframe>
+<iframe title="시간대별 대여건수" data-kind="viz" data-sheet="시간대별 대여건수" style="left:1148px;top:746px;width:429px;height:231px"></iframe>
+<iframe title="대여소 정보" data-kind="dash" data-sheet="StationCard" style="left:40px;top:715px;width:330px;height:250px;z-index:3"></iframe>
+</div>
+</div>
+
+<style>
+#box{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:10;padding:16px}
+#box div{width:min(720px,100%);background:#151a23;border:1px solid #2a3242;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+#box h2{margin:0;font-size:16px}
+#box p{margin:0;font-size:13px;color:#8b95a7}
+#box textarea{width:100%;height:280px;background:#0d1016;color:#e9eef6;border:1px solid #2a3242;border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+#box nav{display:flex;gap:8px;justify-content:flex-end}
+#box button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #2a3242;background:#1f2633;color:#e9eef6;font:inherit;font-size:15px;cursor:pointer}
+#box button.p{background:#4cc2ff;border-color:#4cc2ff;color:#0d1016;font-weight:700}
+#box button:focus-visible{outline:2px solid #4cc2ff;outline-offset:2px}
+</style>
+<div id="box" role="dialog" aria-modal="true" aria-labelledby="boxT"><div>
+<h2 id="boxT"></h2>
+<p>이 페이지에서는 파일을 바로 내려받을 수 없어요. 복사해서 엑셀이나 메모장에 붙여 넣고 .csv로 저장하세요.</p>
+<textarea id="boxX" readonly aria-label="CSV 내용"></textarea>
+<nav><button id="boxC" class="p">복사</button><button id="boxN">닫기</button></nav>
+</div></div>
+
+<script>
+{
+  // ---------------------------------------------------------------------------
+  // Fit the 1600 × 1000 dashboard to the window width
+  const dash = document.getElementById('dash'), fit = document.getElementById('fit');
+  const scale = () => { const k = Math.min(1, document.documentElement.clientWidth / 1600); dash.style.transform = `scale(${k})`; fit.style.height = (1000 * k) + 'px'; };
+  addEventListener('resize', scale); scale();
+
+  // ---------------------------------------------------------------------------
+  // Saved extension settings, taken from 서울따릉이.twbx, with the changes made in this chat
+  const SAVED = {
+    '맵': { spikeConfig: { preset: 'custom', boundary: 'seoul', showRiver: true, bgColor: '#0a0d13', areaFill: '#10151e', areaStroke: '#33415a', areaLineWidth: 1.6, riverColor: '#12223a', showAreaLabels: false, tilt: 0.62, heightScale: 1, heightCurve: 0.8, spikeWidth: 2.2, colorMode: 'single', spikeColor: '#3dffa0', baseOpacity: 0.05, tipOpacity: 0.85, glow: true, glowTop: 40, callouts: 3, showPanel: false, textColor: '#f2f5fa', mutedColor: '#8b95a7', title: '', subtitle: '', focusMode: 'hide', zoomToFocus: true, stationPanel: false, focusColor: '#4ad8ff' } },
+    'KPI': { kpiCardsConfig: { theme: 'dark', layout: 'row', gap: 12, radius: 16, fontScale: 1.2, showChange: true, compareLabel: '지난달 대비', changeDecimals: 1, label1: '총 대여건수', sub1: '건', label2: '대여소', sub2: '개', label3: '평균 대여건수', sub3: '건', bg: 'transparent', tileBg: '#11151d', tileBorder: '#1e2531', text: '#e9eef6', muted: '#8b95a7', upColor: '#3dffa0', downColor: '#ff6b6b' } },
+    'insight card': { insightConfig: { theme: 'mint', label: '이번 달 인사이트', period: '2026년 11월', footer: '{period} · {measure}', showCounter: true, autoRotate: 0, stackDepth: 2, pagerColor: '#3a4250', measureLabel: '', unit: '건', prevLabel: '지난달', maxCards: 4 } },
+    'DistrictBar': { districtBarConfig: { targetSheets: '맵, KPI, insight card, 시간대별 대여건수', pageBg: '#0d1016' } },
+    'StationCard': { stationCardConfig: { mapSheet: '맵', bg: 'transparent' } }
+  };
+  const settings = {};
+  for (const k in SAVED) { settings[k] = {}; for (const key in SAVED[k]) settings[k][key] = JSON.stringify(SAVED[k][key]); }
+
+  // ---------------------------------------------------------------------------
+  // Data, filters, selections and the "자치구선택" action
+  const SHEETS = ['KPI', 'insight card', '맵', '시간대별 대여건수', '자치구별 대여건수'];
+  let ST = [], HR = [];                        // stations, hourly rows
+  const filt = {}, act = {}, sel = {};         // sheet -> Set(자치구) / Set(자치구) / Set(row key)
+  const listeners = {};                         // sheet -> type -> [fn]
+  let readyResolve; const ready = new Promise((r) => { readyResolve = r; });
+
+  const gusFor = (s) => {                       // the 자치구 a sheet is narrowed to, or null
+    const a = filt[s], b = act[s];
+    if (a && b) return new Set([...a].filter((g) => b.has(g)));
+    return a || b || null;
+  };
+  const inScope = (s, gu) => { const g = gusFor(s); return !g || g.has(gu); };
+  const sum = (a, f) => a.reduce((t, r) => t + f(r), 0);
+  const groupBy = (rows, key) => { const m = new Map(); for (const r of rows) { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
+
+  // each sheet's summary table: columns, rows, row key, the 자치구 of a row
+  function build (s) {
+    if (s === '맵') {
+      const rows = ST.filter((r) => inScope(s, r.gu));
+      return { columns: [{ name: '대여소ID', type: 'string' }, { name: '평균(경도)', type: 'float' }, { name: '평균(위도)', type: 'float' }, { name: '합계(대여건수)', type: 'int' }, { name: '자치구', type: 'string' }],
+        rows: rows.map((r) => [r.id, r.lon, r.lat, r.cnt, r.gu]), keys: rows.map((r) => r.id), gus: rows.map((r) => r.gu) };
+    }
+    if (s === 'KPI') {
+      const rows = ST.filter((r) => inScope(s, r.gu));
+      const n = rows.length, t = sum(rows, (r) => r.cnt);
+      return { columns: [{ name: '합계(대여건수)', type: 'int' }, { name: '집계(C_대여소 수)', type: 'int' }, { name: '집계(C_대여소당 평균)', type: 'float' }, { name: '합계(지난달대여건수)', type: 'int' }],
+        rows: [[t, n, n ? t / n : 0, sum(rows, (r) => r.prev)]], keys: ['all'], gus: [null] };
+    }
+    if (s === 'insight card' || s === '자치구별 대여건수') {
+      const scoped = s === 'insight card' ? ST.filter((r) => inScope(s, r.gu)) : ST;   // the ranking keeps every 자치구 and highlights the chosen one
+      const g = [...groupBy(scoped, (r) => r.gu).entries()];
+      return { columns: [{ name: '자치구', type: 'string' }, { name: '합계(대여건수)', type: 'int' }, { name: '합계(지난달대여건수)', type: 'int' }],
+        rows: g.map(([gu, a]) => [gu, sum(a, (r) => r.cnt), sum(a, (r) => r.prev)]), keys: g.map(([gu]) => gu), gus: g.map(([gu]) => gu) };
+    }
+    if (s === '시간대별 대여건수') {
+      const rows = HR.filter((r) => inScope(s, r.gu));
+      return { columns: [{ name: '시간대', type: 'int' }, { name: '합계(대여건수)', type: 'int' }, { name: '자치구', type: 'string' }],
+        rows: rows.map((r) => [r.h, r.cnt, r.gu]), keys: rows.map((r) => r.gu + '|' + r.h), gus: rows.map((r) => r.gu) };
+    }
+    return { columns: [], rows: [], keys: [], gus: [] };
+  }
+  const ENC = {
+    '맵': [['point', '대여소ID'], ['location', '평균(경도)'], ['location', '평균(위도)'], ['height', '합계(대여건수)'], ['group', '자치구']],
+    'KPI': [['value', '합계(대여건수)'], ['value', '집계(C_대여소 수)'], ['value', '집계(C_대여소당 평균)'], ['compare', '합계(지난달대여건수)']],
+    'insight card': [['subject', '자치구'], ['value', '합계(대여건수)'], ['value', '합계(지난달대여건수)']],
+    '자치구별 대여건수': [['category', '자치구'], ['value', '합계(대여건수)'], ['value', '합계(지난달대여건수)']],
+    '시간대별 대여건수': [['bucket', '시간대'], ['value', '합계(대여건수)'], ['group', '자치구']]
+  };
+
+  const fire = (s, type) => { (listeners[s] && listeners[s][type] || []).slice().forEach((f) => { try { f({ type, sheet: s }); } catch (e) { console.warn(e); } }); };
+  const later = (fn) => setTimeout(fn, 0);
+
+  // Tableau's action: selecting marks on one sheet filters the others to the same 자치구 (cleared with the selection)
+  function runAction (source) {
+    const t = build(source), keys = sel[source] || new Set();
+    const gus = new Set(); t.keys.forEach((k, i) => { if (keys.has(k) && t.gus[i]) gus.add(t.gus[i]); });
+    for (const s of SHEETS) {
+      if (s === source || s === '자치구별 대여건수') continue;
+      if (gus.size) act[s] = gus; else delete act[s];
+      later(() => { fire(s, 'summary-data-changed'); fire(s, 'filter-changed'); });
+    }
+    syncRank();
+  }
+  // the ranking sheet is not filtered: it highlights the 자치구 the dashboard is on
+  function syncRank (from) {
+    if (from === '자치구별 대여건수') return;
+    const g = gusFor('맵') || act['KPI'] || null;
+    const next = g ? new Set(g) : new Set();
+    const cur = sel['자치구별 대여건수'] || new Set();
+    if (next.size === cur.size && [...next].every((x) => cur.has(x))) return;
+    sel['자치구별 대여건수'] = next;
+    later(() => fire('자치구별 대여건수', 'mark-selection-changed'));
+  }
+
+  window.HUB = {
+    ready,
+    sheetNames: () => SHEETS.slice(),
+    settingsFor: (k) => settings[k] || (settings[k] = {}),
+    encodings: (s) => ENC[s] || [],
+    on (s, type, fn) { ((listeners[s] = listeners[s] || {})[type] = listeners[s][type] || []).push(fn); return () => {}; },
+    table: (s) => build(s),
+    selectedTable (s) {
+      const t = build(s), keys = sel[s] || new Set();
+      return { columns: t.columns, rows: t.rows.filter((_, i) => keys.has(t.keys[i])) };
+    },
+    selectTuples (s, ids) {
+      const t = build(s);
+      sel[s] = new Set(ids.map((id) => t.keys[id - 1]).filter((k) => k !== undefined));
+      later(() => fire(s, 'mark-selection-changed'));
+      if (s === '자치구별 대여건수') {           // clicking a bar works like the dashboard action
+        const gus = new Set(t.keys.filter((k) => sel[s].has(k)));
+        for (const x of SHEETS) { if (x === s) continue; if (gus.size) act[x] = gus; else delete act[x]; later(() => { fire(x, 'summary-data-changed'); fire(x, 'filter-changed'); }); }
+        if (gus.size) { delete sel['맵']; later(() => fire('맵', 'mark-selection-changed')); }
+      } else runAction(s);
+    },
+    filters (s) {
+      const out = [];
+      const add = (set) => out.push({ filterType: 'categorical', fieldName: '자치구', isAllSelected: false, appliedValues: [...set].map((v) => ({ value: v, formattedValue: v })) });
+      if (filt[s]) add(filt[s]);
+      if (act[s]) add(act[s]);
+      return out;
+    },
+    applyFilter (s, field, values) {
+      if (field !== '자치구') return;
+      if (s === '자치구별 대여건수') return;   // the ranking stays whole
+      filt[s] = new Set(values);
+      later(() => { fire(s, 'summary-data-changed'); fire(s, 'filter-changed'); syncRank(); });
+    },
+    clearFilter (s, field) {
+      if (field !== '자치구') return;
+      delete filt[s];
+      later(() => { fire(s, 'summary-data-changed'); fire(s, 'filter-changed'); syncRank(); });
+    },
+    dataSources: () => [{ name: '따릉이 (테스트 데이터)', tables: [
+      { id: 'Dashboard test data (fake).csv', table: { columns: ['대여소ID', '대여소명', '자치구', '위도', '경도', '대여건수', '지난달대여건수'].map((n) => ({ name: n, type: 'string' })), rows: ST.map((r) => [r.id, r.name, r.gu, r.lat, r.lon, r.cnt, r.prev]) } },
+      { id: 'Hourly test data (fake).csv', table: { columns: ['자치구', '시간대', '대여건수'].map((n) => ({ name: n, type: 'string' })), rows: HR.map((r) => [r.gu, r.h, r.cnt]) } }
+    ] }],
+    showText (name, text) {
+      try {   // standalone site: real file download
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+        a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        return;
+      } catch (e) { /* fall back to the copy box */ }
+      const box = document.getElementById('box');
+      document.getElementById('boxT').textContent = name;
+      document.getElementById('boxX').value = text.replace(/^\ufeff/, '');
+      box.style.display = 'flex';
+      document.getElementById('boxC').focus();
+    }
+  };
+
+  // CSV box
+  const box = document.getElementById('box');
+  document.getElementById('boxN').addEventListener('click', () => { box.style.display = 'none'; });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') box.style.display = 'none'; });
+  document.getElementById('boxC').addEventListener('click', async (e) => {
+    const t = document.getElementById('boxX');
+    try { await navigator.clipboard.writeText(t.value); e.target.textContent = '복사했어요'; }
+    catch (err) { t.focus(); t.select(); e.target.textContent = 'Ctrl+C로 복사하세요'; }
+    setTimeout(() => { e.target.textContent = '복사'; }, 2000);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Load the data, then the extensions
+  const SRC = { '맵': 'SpikeMap/spikeMap.html', 'insight card': 'InsightCards/insightCards.html', 'KPI': 'KpiCards/kpiCards.html', '자치구별 대여건수': 'RankBars/rankBars.html', '시간대별 대여건수': 'HourBars/hourBars.html', 'DistrictBar': 'DistrictBar/districtBar.html', 'StationCard': 'StationCard/stationCard.html' };
+  Promise.all([fetch('data/stations.json').then((r) => r.json()), fetch('data/hourly.json').then((r) => r.json())]).then(([s, h]) => {
+    ST = s.rows.map((r) => ({ id: String(r[0]), name: String(r[1]), gu: String(r[2]), lat: +r[3], lon: +r[4], cnt: +r[5], prev: +r[6] }));
+    HR = h.rows.map((r) => ({ gu: String(r[0]), h: +r[1], cnt: +r[2] }));
+    readyResolve();
+    document.getElementById('load').remove();
+    document.querySelectorAll('#dash iframe').forEach((f) => { f.src = SRC[f.dataset.sheet]; });
+  }).catch((e) => { document.getElementById('load').textContent = '데이터를 불러오지 못했어요: ' + e.message; });
+}
+</script>
+</body>
+</html>

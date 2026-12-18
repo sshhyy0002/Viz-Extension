@@ -1,0 +1,13 @@
+Seoul district boundary data (boundaries/seoul_gu.js)
+
+Derived from "Seoul Maps" by Lucy Park and contributors
+https://github.com/southkorea/seoul-maps
+File: kostat/2013/json/seoul_municipalities_topo_simple.json
+Original source: KOSTAT (Statistics Korea), administrative division geodata for Census, 2013
+
+Licensed under the Apache License, Version 2.0
+http://www.apache.org/licenses/LICENSE-2.0
+
+Changes: converted from TopoJSON to a JavaScript object; coordinates rounded to
+5 decimal places; an approximate Han River line was added, made from the shared
+edges between districts on the north and south banks.
